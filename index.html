@@ -641,5 +641,162 @@
             }
         });
     </script>
+<style>
+/* 小火聊天弹窗样式 */
+.xiaohuo-chat{
+    width:420px;
+    height:600px;
+    border:1px solid #ddd;
+    border-radius:12px;
+    overflow:hidden;
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:#fff;
+    box-shadow:0 4px 16px rgba(0,0,0,0.22);
+    z-index:9999;
+    display:flex;
+    flex-direction:column;
+}
+.xiaohuo-header{
+    background:#c8161d;
+    color:white;
+    padding:14px;
+    text-align:center;
+    font-weight:bold;
+}
+.xiaohuo-content{
+    flex:1;
+    padding:12px;
+    overflow-y:auto;
+}
+.xiaohuo-msg{
+    margin:8px 0;
+    max-width:80%;
+    word-wrap:break-word;
+}
+.xiaohuo-user{
+    margin-left:auto;
+    background:#f4f4f4;
+    padding:8px 12px;
+    border-radius:10px;
+}
+.xiaohuo-bot{
+    margin-right:auto;
+    background:#fef2e4;
+    padding:8px 12px;
+    border-radius:10px;
+}
+.xiaohuo-input-area{
+    display:flex;
+    padding:10px;
+    border-top:1px solid #ddd;
+}
+#xiaohuo-input{
+    flex:1;
+    padding:8px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    outline:none;
+}
+#xiaohuo-send{
+    margin-left:8px;
+    padding:8px 14px;
+    border:none;
+    background:#c8161d;
+    color:#fff;
+    border-radius:6px;
+    cursor:pointer;
+}
+/* 悬浮启动按钮（默认弹窗隐藏，点按钮弹出） */
+.xiaohuo-float-btn{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    background:#c8161d;
+    color:#fff;
+    border:none;
+    font-size:16px;
+    z-index:9999;
+    cursor:pointer;
+}
+</style>
+
+<!-- 悬浮按钮 + 聊天弹窗 -->
+<button class="xiaohuo-float-btn" id="openChatBtn">🔥小火</button>
+<div class="xiaohuo-chat" id="chatPanel" style="display:none;">
+    <div class="xiaohuo-header">🔥 小火 - 火宫殿非遗讲解员</div>
+    <div class="xiaohuo-content" id="chatContent"></div>
+    <div class="xiaohuo-input-area">
+        <input id="xiaohuo-input" placeholder="向小火提问..." />
+        <button id="xiaohuo-send">发送</button>
+    </div>
+</div>
+
+<script>
+// ============ 这里重点！！后面后端部署好，替换这个地址 ============
+const API_URL = "这里填你后端部署完得到的公网地址/api/chat";
+// 示例：const API_URL = "https://xxxx.xxx.com/api/chat";
+
+// 每个访客独立随机session，每个人对话记忆分开
+let sessionId = localStorage.getItem("xiaohuo_sid");
+if(!sessionId){
+    sessionId = "web_" + Date.now();
+    localStorage.setItem("xiaohuo_sid", sessionId);
+}
+
+const chatPanel = document.getElementById("chatPanel");
+const openChatBtn = document.getElementById("openChatBtn");
+const chatContent = document.getElementById("chatContent");
+const inputEl = document.getElementById("xiaohuo-input");
+const sendBtn = document.getElementById("xiaohuo-send");
+
+// 点击打开/关闭弹窗
+openChatBtn.onclick = ()=>{
+    if(chatPanel.style.display === "none"){
+        chatPanel.style.display = "flex";
+        openChatBtn.style.display = "none";
+    }
+}
+
+function addMsg(text, isUser){
+    const div = document.createElement("div");
+    div.className = isUser ? "xiaohuo-msg xiaohuo-user" : "xiaohuo-msg xiaohuo-bot";
+    div.innerText = text;
+    chatContent.appendChild(div);
+    chatContent.scrollTop = chatContent.scrollHeight;
+}
+
+async function sendMsg(){
+    const text = inputEl.value.trim();
+    if(!text) return;
+    addMsg(text, true);
+    inputEl.value = "";
+    try{
+        const res = await fetch(API_URL,{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                session_id: sessionId,
+                message: text
+            })
+        })
+        const data = await res.json();
+        addMsg(data.reply, false);
+    }catch(e){
+        addMsg("小火暂时失联，请稍后再试！", false);
+        console.error(e);
+    }
+}
+
+sendBtn.onclick = sendMsg;
+inputEl.onkeydown = e=>{
+    if(e.key === "Enter") sendMsg();
+}
+</script>
+
 </body>
 </html>
