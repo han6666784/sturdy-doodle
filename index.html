@@ -73,31 +73,27 @@
             100% { transform: scale(1.05); opacity: 1; text-shadow: 0 0 40px #ff9f4b; }
         }
 
-        /* ===== 数字化小人 - 完美还原版 ===== */
+        /* ===== 数字化小人 - 小火形象 ===== */
         .digital-avatar {
             position: fixed; bottom: 30px; right: 30px; z-index: 800;
             display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
         }
         .avatar-btn {
             width: 100px; height: 100px; border-radius: 50%;
-            /* 模拟图片中的浅米色背景 */
-            background: #F6F0E6; 
+            background: #F6F0E6;
             border: 4px solid #ffd99b; cursor: pointer;
             display: flex; align-items: center; justify-content: center;
             box-shadow: 0 10px 30px rgba(255,120,50,0.4);
             transition: all 0.3s ease; position: relative;
             animation: avatarFloat 3s ease-in-out infinite;
-            padding: 8px; 
+            padding: 8px;
         }
         .avatar-btn:hover { transform: scale(1.08); box-shadow: 0 14px 40px rgba(255,120,50,0.6); }
         @keyframes avatarFloat {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-8px); }
         }
-        
-        /* SVG 撑满按钮 */
         .avatar-btn svg { width: 100%; height: 100%; display: block; }
-        
         .avatar-btn .online-dot {
             position: absolute; top: 4px; right: 4px; width: 16px; height: 16px;
             background: #4caf50; border-radius: 50%; border: 3px solid #fff;
@@ -135,14 +131,11 @@
             background: linear-gradient(135deg, #7a4a2e, #4a2c1a); color: #f5e6d3;
             padding: 18px 22px; display: flex; align-items: center; gap: 12px;
         }
-        
-        /* 聊天头部的小头像 */
         .chat-header .avatar-mini {
             width: 44px; height: 44px; border-radius: 50%; background: #F6F0E6;
             border: 2px solid #ffd99b; overflow: hidden; display: flex; align-items: center; justify-content: center;
             padding: 3px;
         }
-        
         .chat-header .chat-title { flex: 1; }
         .chat-header .chat-title h4 { font-family: 'ZCOOL XiaoWei', serif; font-size: 1.2rem; color: #ffd99b; }
         .chat-header .chat-title span { font-size: 0.78rem; color: #c8b09b; }
@@ -156,14 +149,11 @@
             flex-direction: column; gap: 14px; background: #fbf3e8;
         }
         .chat-msg { display: flex; gap: 10px; align-items: flex-start; }
-        
-        /* 聊天气泡里的小头像 */
         .chat-msg .msg-avatar {
             width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
             background: #F6F0E6; border: 1px solid #ffd99b; overflow: hidden; padding: 2px;
         }
-        
         .chat-msg.bot .msg-avatar { background: #F6F0E6; }
         .chat-msg.user { flex-direction: row-reverse; }
         .chat-msg.user .msg-avatar { background: #b87c4b; color: #fff; border: none; padding: 0; }
@@ -352,52 +342,30 @@
         <div class="bottom-ornament"></div>
     </div>
 
-    <!-- ===== 数字化小人 ===== -->
+    <!-- ===== 数字化小人 小火 ===== -->
     <div class="digital-avatar" id="digitalAvatar">
         <div class="avatar-bubble" id="avatarBubble">你好呀！我是火宫殿数字小助手「小火」，点击我可以聊天哦～</div>
         <div class="avatar-btn" id="avatarBtn" onclick="toggleChat()">
-            
-            <!-- 纯手工完美还原的 SVG 小人 -->
             <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-                <!-- 小脚丫 -->
                 <ellipse cx="38" cy="110" rx="14" ry="7" fill="#4A2C1A" />
                 <ellipse cx="62" cy="110" rx="14" ry="7" fill="#4A2C1A" />
-                
-                <!-- 左手 (圆圆的) -->
                 <circle cx="18" cy="70" r="9" fill="#FDE4D0" />
-                <!-- 右手 -->
                 <circle cx="82" cy="70" r="9" fill="#FDE4D0" />
-                
-                <!-- 手里的木棍和小圆球 -->
                 <line x1="80" y1="74" x2="86" y2="42" stroke="#9E5F32" stroke-width="4" stroke-linecap="round" />
                 <circle cx="87" cy="38" r="9" fill="#FFB37A" />
-                
-                <!-- 身体/衣服 (带深棕色粗边框的圆角矩形) -->
                 <rect x="28" y="55" width="44" height="50" rx="14" fill="#FCF5EB" stroke="#4A2C1A" stroke-width="6" />
-                <!-- 围裙上的横线 -->
                 <line x1="28" y1="72" x2="72" y2="72" stroke="#9E5F32" stroke-width="3" stroke-linecap="round" />
-                
-                <!-- 脑袋 (圆润的肉色) -->
                 <circle cx="50" cy="36" r="30" fill="#FDE4D0" />
-                
-                <!-- 帽子 (深棕色上下两层) -->
                 <rect x="30" y="14" width="40" height="10" rx="4" fill="#4A2C1A" />
                 <path d="M 22 20 Q 50 2 78 20 L 72 28 Q 50 12 28 28 Z" fill="#4A2C1A" />
-                
-                <!-- 眼睛 (黑色大圆加白色高光) -->
                 <circle cx="38" cy="35" r="5" fill="#1A1A1A" />
                 <circle cx="62" cy="35" r="5" fill="#1A1A1A" />
                 <circle cx="36.5" cy="33.5" r="2" fill="#FFFFFF" />
                 <circle cx="60.5" cy="33.5" r="2" fill="#FFFFFF" />
-                
-                <!-- 粉色腮红 -->
                 <circle cx="31" cy="43" r="5" fill="#FFB3A7" opacity="0.8" />
                 <circle cx="69" cy="43" r="5" fill="#FFB3A7" opacity="0.8" />
-                
-                <!-- 嘴巴 (微笑曲线) -->
                 <path d="M 45 46 Q 50 51 55 46" stroke="#4A2C1A" stroke-width="2.5" fill="none" stroke-linecap="round" />
             </svg>
-
             <span class="online-dot"></span>
         </div>
     </div>
@@ -406,7 +374,6 @@
     <div class="chat-window" id="chatWindow">
         <div class="chat-header">
             <div class="avatar-mini">
-                <!-- 迷你版 SVG -->
                 <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="50" cy="36" r="30" fill="#FDE4D0" />
                     <rect x="30" y="14" width="40" height="10" rx="4" fill="#4A2C1A" />
@@ -429,7 +396,6 @@
         <div class="chat-body" id="chatBody">
             <div class="chat-msg bot">
                 <div class="msg-avatar">
-                    <!-- 头像迷你版 SVG -->
                     <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="50" cy="36" r="30" fill="#FDE4D0" />
                         <rect x="30" y="14" width="40" height="10" rx="4" fill="#4A2C1A" />
@@ -459,7 +425,15 @@
     </div>
 
     <script>
-        /* ===================== 数字化小人 & 聊天 ===================== */
+        // ===================== 配置区：改成你ngrok的接口地址 =====================
+        const API_URL = "3NsEes6dMey0wtRmlF3VwMJJXXF_62cFGye2re28uvbiVpG29";
+        // session_id 本地存储，访客独立对话记忆
+        let sessionId = localStorage.getItem("xiaohuo_sid");
+        if (!sessionId) {
+            sessionId = "web_" + Date.now();
+            localStorage.setItem("xiaohuo_sid", sessionId);
+        }
+
         const chatWindow = document.getElementById('chatWindow');
         const chatBody = document.getElementById('chatBody');
         const chatInput = document.getElementById('chatInput');
@@ -467,7 +441,7 @@
         let chatOpen = false;
         let bubbleTimer = null;
 
-        // 知识库：关键词匹配
+        // 兜底本地知识库（接口挂了自动走这里）
         const KNOWLEDGE_BASE = [
             {
                 keywords: ['历史', '多少年', '始于', '1577', '多久', '起源', '建立'],
@@ -510,7 +484,6 @@
                 answer: '不客气！很高兴能帮你了解火宫殿的文化故事～ 如果还有其他问题，随时问我哦！🔥'
             }
         ];
-
         const DEFAULT_ANSWER = '这个问题有点难住小火了～ 你可以问我关于火宫殿的：历史沿革、非遗项目、臭豆腐制作、庙会时间、八大传统小吃、戏台戏曲、AI文创、云游庙会等话题。也可以点击下方的快捷问题试试哦！';
 
         function findAnswer(question) {
@@ -535,7 +508,6 @@
             }
         }
 
-        // 提取 SVG 代码以便动态生成聊天气泡头像
         const svgAvatarHTML = `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
             <circle cx="50" cy="36" r="30" fill="#FDE4D0" />
             <rect x="30" y="14" width="40" height="10" rx="4" fill="#4A2C1A" />
@@ -552,15 +524,12 @@
         function addMessage(text, sender) {
             const msgDiv = document.createElement('div');
             msgDiv.className = 'chat-msg ' + sender;
-            
-            // 根据发送者决定头像
             let avatarHtml = '';
             if (sender === 'bot') {
                 avatarHtml = svgAvatarHTML;
             } else {
-                avatarHtml = '🙋'; // 用户头像依然用 Emoji
+                avatarHtml = '🙋';
             }
-
             msgDiv.innerHTML = `
                 <div class="msg-avatar">${avatarHtml}</div>
                 <div class="msg-bubble"></div>
@@ -570,7 +539,6 @@
             return msgDiv.querySelector('.msg-bubble');
         }
 
-        // 打字机效果
         function typeWriter(element, text, callback) {
             let i = 0;
             element.innerHTML = '';
@@ -590,20 +558,42 @@
             }, 25);
         }
 
-        function sendMessage() {
+        async function sendMessage() {
             const text = chatInput.value.trim();
             if (!text) return;
             chatInput.value = '';
             chatInput.disabled = true;
             document.getElementById('chatSend').disabled = true;
-
-            // 用户消息
             addMessage(text, 'user');
-
-            // 机器人回复
             const botBubble = addMessage('', 'bot');
-            const answer = findAnswer(text);
-
+            let answer;
+            try {
+                // ngrok 拦截修复：增加跳过警告头 + 15s超时
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "ngrok-skip-browser-warning": "1"
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        message: text
+                    }),
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                if (res.ok) {
+                    const data = await res.json();
+                    answer = data.reply;
+                } else {
+                    throw new Error("接口返回异常");
+                }
+            } catch (err) {
+                console.warn("后端接口请求失败，使用本地知识库兜底：", err);
+                answer = findAnswer(text);
+            }
             setTimeout(() => {
                 typeWriter(botBubble, answer, () => {
                     chatInput.disabled = false;
@@ -618,7 +608,6 @@
             sendMessage();
         }
 
-        // 初始气泡自动变化
         const bubbleTexts = [
             '你好呀！我是火宫殿数字小助手「小火」～',
             '想了解火宫殿的历史吗？点我聊聊吧！',
@@ -634,169 +623,12 @@
             }
         }, 5000);
 
-        // 点击页面其他区域时，气泡提示保持可见
-        document.addEventListener('click', function(e) {
+        document.addEventListener('click', function (e) {
             if (!chatOpen && !e.target.closest('.digital-avatar')) {
                 avatarBubble.style.display = 'block';
             }
         });
     </script>
-<style>
-/* 小火聊天弹窗样式 */
-.xiaohuo-chat{
-    width:420px;
-    height:600px;
-    border:1px solid #ddd;
-    border-radius:12px;
-    overflow:hidden;
-    position:fixed;
-    bottom:20px;
-    right:20px;
-    background:#fff;
-    box-shadow:0 4px 16px rgba(0,0,0,0.22);
-    z-index:9999;
-    display:flex;
-    flex-direction:column;
-}
-.xiaohuo-header{
-    background:#c8161d;
-    color:white;
-    padding:14px;
-    text-align:center;
-    font-weight:bold;
-}
-.xiaohuo-content{
-    flex:1;
-    padding:12px;
-    overflow-y:auto;
-}
-.xiaohuo-msg{
-    margin:8px 0;
-    max-width:80%;
-    word-wrap:break-word;
-}
-.xiaohuo-user{
-    margin-left:auto;
-    background:#f4f4f4;
-    padding:8px 12px;
-    border-radius:10px;
-}
-.xiaohuo-bot{
-    margin-right:auto;
-    background:#fef2e4;
-    padding:8px 12px;
-    border-radius:10px;
-}
-.xiaohuo-input-area{
-    display:flex;
-    padding:10px;
-    border-top:1px solid #ddd;
-}
-#xiaohuo-input{
-    flex:1;
-    padding:8px;
-    border:1px solid #ccc;
-    border-radius:6px;
-    outline:none;
-}
-#xiaohuo-send{
-    margin-left:8px;
-    padding:8px 14px;
-    border:none;
-    background:#c8161d;
-    color:#fff;
-    border-radius:6px;
-    cursor:pointer;
-}
-/* 悬浮启动按钮（默认弹窗隐藏，点按钮弹出） */
-.xiaohuo-float-btn{
-    position:fixed;
-    bottom:20px;
-    right:20px;
-    width:60px;
-    height:60px;
-    border-radius:50%;
-    background:#c8161d;
-    color:#fff;
-    border:none;
-    font-size:16px;
-    z-index:9999;
-    cursor:pointer;
-}
-</style>
-
-<!-- 悬浮按钮 + 聊天弹窗 -->
-<button class="xiaohuo-float-btn" id="openChatBtn">🔥小火</button>
-<div class="xiaohuo-chat" id="chatPanel" style="display:none;">
-    <div class="xiaohuo-header">🔥 小火 - 火宫殿非遗讲解员</div>
-    <div class="xiaohuo-content" id="chatContent"></div>
-    <div class="xiaohuo-input-area">
-        <input id="xiaohuo-input" placeholder="向小火提问..." />
-        <button id="xiaohuo-send">发送</button>
-    </div>
-</div>
-
-<script>
-// ============ 这里重点！！后面后端部署好，替换这个地址 ============
-const API_URL = "shturl.cc/qcsPZP6Ox17AAlDqsz2oVqBa5p9YVH72baiA9/api/chat";
-// 示例：const API_URL = "https://xxxx.xxx.com/api/chat";
-
-// 每个访客独立随机session，每个人对话记忆分开
-let sessionId = localStorage.getItem("xiaohuo_sid");
-if(!sessionId){
-    sessionId = "web_" + Date.now();
-    localStorage.setItem("xiaohuo_sid", sessionId);
-}
-
-const chatPanel = document.getElementById("chatPanel");
-const openChatBtn = document.getElementById("openChatBtn");
-const chatContent = document.getElementById("chatContent");
-const inputEl = document.getElementById("xiaohuo-input");
-const sendBtn = document.getElementById("xiaohuo-send");
-
-// 点击打开/关闭弹窗
-openChatBtn.onclick = ()=>{
-    if(chatPanel.style.display === "none"){
-        chatPanel.style.display = "flex";
-        openChatBtn.style.display = "none";
-    }
-}
-
-function addMsg(text, isUser){
-    const div = document.createElement("div");
-    div.className = isUser ? "xiaohuo-msg xiaohuo-user" : "xiaohuo-msg xiaohuo-bot";
-    div.innerText = text;
-    chatContent.appendChild(div);
-    chatContent.scrollTop = chatContent.scrollHeight;
-}
-
-async function sendMsg(){
-    const text = inputEl.value.trim();
-    if(!text) return;
-    addMsg(text, true);
-    inputEl.value = "";
-    try{
-        const res = await fetch(API_URL,{
-            method:"POST",
-            headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({
-                session_id: sessionId,
-                message: text
-            })
-        })
-        const data = await res.json();
-        addMsg(data.reply, false);
-    }catch(e){
-        addMsg("小火暂时失联，请稍后再试！", false);
-        console.error(e);
-    }
-}
-
-sendBtn.onclick = sendMsg;
-inputEl.onkeydown = e=>{
-    if(e.key === "Enter") sendMsg();
-}
-</script>
-
 </body>
 </html>
+
