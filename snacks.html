@@ -386,10 +386,40 @@
             showToast('⏰ 时间到！最终得分 ' + state.score, 'ok');
         }
 
+        /* ========== 新增：Agent 自动点单参数解析 ========== */
+        function parseAutoOrder() {
+            const urlParams = new URLSearchParams(location.search);
+            const autoAddRaw = urlParams.get('autoAdd');
+            if (!autoAddRaw) return;
+            try {
+                const goodsList = JSON.parse(decodeURIComponent(autoAddRaw));
+                if (!Array.isArray(goodsList) || goodsList.length === 0) return;
+
+                const recommendNames = [];
+                goodsList.forEach(name => {
+                    const foodEl = document.querySelector(`.menu-item[data-name="${name}"]`);
+                    if (foodEl) {
+                        // 高亮标记小火推荐的小吃
+                        foodEl.style.border = '3px solid #ffb37a';
+                        foodEl.style.boxShadow = '0 8px 0 #ffd99b';
+                        recommendNames.push(name);
+                    }
+                });
+
+                if (recommendNames.length > 0) {
+                    showToast(`🔥 小火为你推荐：${recommendNames.join('、')}，可直接点击体验！`, 'ok');
+                }
+            } catch (e) {
+                console.warn('自动点单参数解析失败', e);
+            }
+        }
+
         /* ========== 初始化 ========== */
         window.onload = function () {
             renderMenu();
             updateHUD();
+            // 页面加载完成后解析自动点单参数
+            parseAutoOrder();
         };
     </script>
 </body>
