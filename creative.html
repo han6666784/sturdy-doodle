@@ -205,6 +205,7 @@
             MATERIALS.forEach(m => {
                 const div = document.createElement('div');
                 div.className = 'material-item';
+                div.dataset.name = m.name;
                 div.innerHTML = `<div class="ico">${m.icon}</div><div class="name">${m.name}</div>`;
                 div.onclick = () => {
                     document.querySelectorAll('.material-item').forEach(el => el.classList.remove('selected'));
@@ -222,6 +223,7 @@
             STYLES.forEach(s => {
                 const div = document.createElement('div');
                 div.className = 'style-item';
+                div.dataset.name = s.name;
                 div.textContent = s.name;
                 div.onclick = () => {
                     document.querySelectorAll('.style-item').forEach(el => el.classList.remove('selected'));
@@ -235,6 +237,64 @@
 
         function checkReady() {
             document.getElementById('genBtn').disabled = !(selectedMaterial && selectedStyle);
+        }
+
+        /* ========== 新增：Agent 自动选品/选风格参数解析 ========== */
+        function parseAutoCreative() {
+            const urlParams = new URLSearchParams(location.search);
+            const styleRaw = urlParams.get('style');
+            const productRaw = urlParams.get('product');
+            if (!styleRaw && !productRaw) return;
+
+            let matchedStyle = null;
+            let matchedMaterial = null;
+
+            // 模糊匹配风格：兼容模型输出的别名（国潮/赛博朋克/水墨/极简）
+            if (styleRaw) {
+                const styleText = decodeURIComponent(styleRaw);
+                matchedStyle = STYLES.find(s => {
+                    if (s.name.includes(styleText)) return true;
+                    if (styleText.includes('国潮') && s.id === 'guochao') return true;
+                    if (styleText.includes('赛博') && s.id === 'neon') return true;
+                    if (styleText.includes('水墨') && s.id === 'ink') return true;
+                    if (styleText.includes('极简') && s.id === 'minimal') return true;
+                    return false;
+                });
+            }
+
+            // 模糊匹配文创素材
+            if (productRaw) {
+                const productText = decodeURIComponent(productRaw);
+                matchedMaterial = MATERIALS.find(m => {
+                    if (m.name.includes(productText)) return true;
+                    if (productText.includes('冰箱贴') || productText.includes('徽章') || productText.includes('书签')) return m.id === 'stinky';
+                    return false;
+                });
+            }
+
+            // 自动选中匹配到的风格
+            if (matchedStyle) {
+                selectedStyle = matchedStyle;
+                document.querySelectorAll('.style-item').forEach(el => {
+                    el.classList.toggle('selected', el.dataset.name === matchedStyle.name);
+                });
+            }
+            // 自动选中匹配到的素材
+            if (matchedMaterial) {
+                selectedMaterial = matchedMaterial;
+                document.querySelectorAll('.material-item').forEach(el => {
+                    el.classList.toggle('selected', el.dataset.name === matchedMaterial.name);
+                });
+            }
+
+            checkReady();
+
+            if (matchedStyle || matchedMaterial) {
+                const tips = [];
+                if (matchedMaterial) tips.push(matchedMaterial.name);
+                if (matchedStyle) tips.push(matchedStyle.name);
+                showToast(`🔥 小火已为你选好：${tips.join(' + ')}，可直接点击生成！`, 'ok');
+            }
         }
 
         function generateCreative() {
@@ -284,6 +344,8 @@
         window.onload = function() {
             renderMaterials();
             renderStyles();
+            // 解析Agent自动传参
+            parseAutoCreative();
         };
     </script>
 </body>
