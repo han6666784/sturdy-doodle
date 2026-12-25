@@ -292,7 +292,7 @@
                 <a href="creative.html" class="heritage-card">
                     <i class="fas fa-wand-magic-sparkles"></i>
                     <h3>AI文创工坊</h3>
-                    <p>选取火宫殿文化素材，搭配国潮、极简、赛博等风格，AI辅助生成专属数字文创方案。</p>
+                    <p>选取火宫殿文化素材，搭配国潮、极简、赛博、水墨等风格，AI辅助生成专属数字文创方案。</p>
                     <span class="card-tag">AI 辅助</span>
                     <span class="card-link">进入页面 →</span>
                 </a>
@@ -427,7 +427,7 @@
     <script>
         // ===================== 配置区：改成你ngrok的接口地址 =====================
         const API_URL = "https://dividers-curator-octagon.ngrok-free.dev/api/chat";
-";
+
         // session_id 本地存储，访客独立对话记忆
         let sessionId = localStorage.getItem("xiaohuo_sid");
         if (!sessionId) {
@@ -568,6 +568,7 @@
             addMessage(text, 'user');
             const botBubble = addMessage('', 'bot');
             let answer;
+            let actionData = null;
             try {
                 // ngrok 拦截修复：增加跳过警告头 + 15s超时
                 const controller = new AbortController();
@@ -587,7 +588,8 @@
                 clearTimeout(timeoutId);
                 if (res.ok) {
                     const data = await res.json();
-                    answer = data.reply;
+                    answer = data.content;
+                    actionData = data;
                 } else {
                     throw new Error("接口返回异常");
                 }
@@ -600,6 +602,32 @@
                     chatInput.disabled = false;
                     document.getElementById('chatSend').disabled = false;
                     chatInput.focus();
+
+                    // ========== 意图动作分发（后端正常返回才执行跳转） ==========
+                    if(actionData){
+                        switch (actionData.type) {
+                            case "order_snack":
+                                const goodsStr = encodeURIComponent(JSON.stringify(actionData.goods));
+                                window.location.href = `snacks.html?autoAdd=${goodsStr}`;
+                                break;
+                            case "creative":
+                                const style = encodeURIComponent(actionData.style);
+                                const product = encodeURIComponent(actionData.product);
+                                window.location.href = `creative.html?style=${style}&product=${product}`;
+                                break;
+                            case "navigate":
+                                if (actionData.target === "snack") {
+                                    window.location.href = "snacks.html";
+                                } else if (actionData.target === "creative") {
+                                    window.location.href = "creative.html";
+                                } else if (actionData.target === "skill") {
+                                    window.location.href = "heritage.html";
+                                } else if (actionData.target === "temple_fair") {
+                                    window.location.href = "temple-fair.html";
+                                }
+                                break;
+                        }
+                    }
                 });
             }, 400);
         }
@@ -632,4 +660,3 @@
     </script>
 </body>
 </html>
-
