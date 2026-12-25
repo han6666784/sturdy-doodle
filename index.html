@@ -497,6 +497,16 @@
             return DEFAULT_ANSWER;
         }
 
+        // ========== 新增：从回复文本里提取跳转链接 ==========
+        function extractRedirectUrl(text) {
+            if (!text) return null;
+            // 清洗掉模型可能加的反引号、括号、Markdown包裹
+            let cleanText = text.replace(/`/g, '').replace(/[<>()]/g, '').trim();
+            // 匹配本站页面链接：creative.html? / snacks.html? / heritage.html / temple-fair.html 等
+            const match = cleanText.match(/(creative\.html\?[^ ]*|snacks\.html\?[^ ]*|heritage\.html|temple-fair\.html|museum\.html|opera\.html|license\.html|tofu\.html)/);
+            return match ? match[0] : null;
+        }
+
         function toggleChat() {
             chatOpen = !chatOpen;
             chatWindow.classList.toggle('open', chatOpen);
@@ -598,24 +608,30 @@
                 console.warn("后端接口请求失败，使用本地知识库兜底：", err);
                 answer = findAnswer(text);
             }
+
+            // 提取文本里的跳转链接
+            const redirectUrl = extractRedirectUrl(answer);
+
             setTimeout(() => {
-                typeWriter(botBubble, answer, () => {
+                // 有链接就先显示提示，再跳转；没有就正常展示回答
+                const showText = redirectUrl ? "正在为你跳转到对应页面…" : answer;
+                typeWriter(botBubble, showText, () => {
                     chatInput.disabled = false;
                     document.getElementById('chatSend').disabled = false;
                     chatInput.focus();
 
-                    // ========== 意图动作分发（后端正常返回才执行跳转） ==========
+                    // ========== 1. 结构化指令分发 ==========
                     if(actionData && actionData.type){
                         switch (actionData.type) {
                             case "order_snack":
                                 const goodsStr = encodeURIComponent(JSON.stringify(actionData.goods));
                                 window.location.href = `snacks.html?autoAdd=${goodsStr}`;
-                                break;
+                                return;
                             case "creative":
                                 const style = encodeURIComponent(actionData.style);
                                 const product = encodeURIComponent(actionData.product);
                                 window.location.href = `creative.html?style=${style}&product=${product}`;
-                                break;
+                                return;
                             case "navigate":
                                 if (actionData.target === "snack") {
                                     window.location.href = "snacks.html";
@@ -626,8 +642,15 @@
                                 } else if (actionData.target === "temple_fair") {
                                     window.location.href = "temple-fair.html";
                                 }
-                                break;
+                                return;
                         }
+                    }
+
+                    // ========== 2. 纯文本链接自动跳转 ==========
+                    if (redirectUrl) {
+                        setTimeout(() => {
+                            window.location.href = redirectUrl;
+                        }, 800);
                     }
                 });
             }, 400);
@@ -661,4 +684,6 @@
     </script>
 </body>
 </html>
+
+
 
