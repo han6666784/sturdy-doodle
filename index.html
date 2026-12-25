@@ -426,7 +426,7 @@
 
     <script>
         // ===================== 配置区：改成你ngrok的接口地址 =====================
-       const API_URL = "https://dividers-curator-octagon.ngrok-free.dev/chat";
+        const API_URL = "https://dividers-curator-octagon.ngrok-free.dev/chat";
 
         // session_id 本地存储，访客独立对话记忆
         let sessionId = localStorage.getItem("xiaohuo_sid");
@@ -588,7 +588,8 @@
                 clearTimeout(timeoutId);
                 if (res.ok) {
                     const data = await res.json();
-                    answer = data.content;
+                    // 兼容新旧后端字段：优先content，没有就读reply
+                    answer = data.content || data.reply || "抱歉，我暂时没有理解你的问题";
                     actionData = data;
                 } else {
                     throw new Error("接口返回异常");
@@ -604,7 +605,7 @@
                     chatInput.focus();
 
                     // ========== 意图动作分发（后端正常返回才执行跳转） ==========
-                    if(actionData){
+                    if(actionData && actionData.type){
                         switch (actionData.type) {
                             case "order_snack":
                                 const goodsStr = encodeURIComponent(JSON.stringify(actionData.goods));
@@ -660,3 +661,4 @@
     </script>
 </body>
 </html>
+
