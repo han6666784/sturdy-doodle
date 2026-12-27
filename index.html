@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -497,17 +498,14 @@
             return DEFAULT_ANSWER;
         }
 
-        // ========== 【配套新增】解析 [[goto:xxx.html]] 跳转标记 ==========
-        function parseGotoAndRender(rawText) {
-            const reg = /\[\[goto:(.+?)\]\]/;
-            const match = rawText.match(reg);
-            let showText = rawText;
-            let gotoUrl = null;
-            if (match) {
-                gotoUrl = match[1];
-                showText = rawText.replace(reg, "");
-            }
-            return {showText, gotoUrl};
+        // ========== 新增：从回复文本里提取跳转链接 ==========
+        function extractRedirectUrl(text) {
+            if (!text) return null;
+            // 清洗掉模型可能加的反引号、括号、Markdown包裹
+            let cleanText = text.replace(/`/g, '').replace(/[<>()]/g, '').trim();
+            // 匹配本站页面链接：creative.html? / snacks.html? / heritage.html / temple-fair.html 等
+            const match = cleanText.match(/(creative\.html\?[^ ]*|snacks\.html\?[^ ]*|heritage\.html|temple-fair\.html|museum\.html|opera\.html|license\.html|tofu\.html)/);
+            return match ? match[0] : null;
         }
 
         function toggleChat() {
@@ -581,6 +579,7 @@
             addMessage(text, 'user');
             const botBubble = addMessage('', 'bot');
             let answer;
+            let actionData = null;
             try {
                 // ngrok 拦截修复：增加跳过警告头 + 15s超时
                 const controller = new AbortController();
@@ -600,7 +599,9 @@
                 clearTimeout(timeoutId);
                 if (res.ok) {
                     const data = await res.json();
-                    answer = data.reply || "抱歉，我暂时没有理解你的问题";
+                    // 兼容新旧后端字段：优先content，没有就读reply
+                    answer = data.content || data.reply || "抱歉，我暂时没有理解你的问题";
+                    actionData = data;
                 } else {
                     throw new Error("接口返回异常");
                 }
@@ -609,19 +610,48 @@
                 answer = findAnswer(text);
             }
 
-            // 解析 [[goto:xxx.html]]
-            const {showText, gotoUrl} = parseGotoAndRender(answer);
+            // 提取文本里的跳转链接
+            const redirectUrl = extractRedirectUrl(answer);
 
             setTimeout(() => {
+                // 有链接就先显示提示，再跳转；没有就正常展示回答
+                const showText = redirectUrl ? "正在为你跳转到对应页面…" : answer;
                 typeWriter(botBubble, showText, () => {
                     chatInput.disabled = false;
                     document.getElementById('chatSend').disabled = false;
                     chatInput.focus();
-                    // 延迟跳转
-                    if(gotoUrl){
-                        setTimeout(()=>{
-                            window.location.href = gotoUrl;
-                        },600)
+
+                    // ========== 1. 结构化指令分发 ==========
+                    if(actionData && actionData.type){
+                        switch (actionData.type) {
+                            case "order_snack":
+                                const goodsStr = encodeURIComponent(JSON.stringify(actionData.goods));
+                                window.location.href = `snacks.html?autoAdd=${goodsStr}`;
+                                return;
+                            case "creative":
+                                const style = encodeURIComponent(actionData.style);
+                                const product = encodeURIComponent(actionData.product);
+                                window.location.href = `creative.html?style=${style}&product=${product}`;
+                                return;
+                            case "navigate":
+                                if (actionData.target === "snack") {
+                                    window.location.href = "snacks.html";
+                                } else if (actionData.target === "creative") {
+                                    window.location.href = "creative.html";
+                                } else if (actionData.target === "skill") {
+                                    window.location.href = "heritage.html";
+                                } else if (actionData.target === "temple_fair") {
+                                    window.location.href = "temple-fair.html";
+                                }
+                                return;
+                        }
+                    }
+
+                    // ========== 2. 纯文本链接自动跳转 ==========
+                    if (redirectUrl) {
+                        setTimeout(() => {
+                            window.location.href = redirectUrl;
+                        }, 800);
                     }
                 });
             }, 400);
@@ -655,7 +685,6 @@
     </script>
 </body>
 </html>
-
 
 
 
