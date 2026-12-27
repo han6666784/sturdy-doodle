@@ -74,7 +74,6 @@
             100% { transform: scale(1.05); opacity: 1; text-shadow: 0 0 40px #ff9f4b; }
         }
 
-        /* ===== 数字化小人 - 小火形象 ===== */
         .digital-avatar {
             position: fixed; bottom: 30px; right: 30px; z-index: 800;
             display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
@@ -117,7 +116,6 @@
             border-top: 10px solid #fff9f2;
         }
 
-        /* ===== AI 聊天窗口 ===== */
         .chat-window {
             position: fixed; bottom: 150px; right: 30px; width: 380px; max-width: calc(100vw - 40px);
             height: 540px; max-height: calc(100vh - 180px); background: #fff9f2;
@@ -197,7 +195,6 @@
         .chat-send:hover { background: #ffcf8f; transform: scale(1.05); }
         .chat-send:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-        /* 主内容 */
         .section { padding: 70px 60px; border-bottom: 2px dashed #dbbd9c; }
         .section-title {
             font-family: 'ZCOOL XiaoWei', serif; font-size: 2.6rem; color: #6b3f24;
@@ -343,7 +340,6 @@
         <div class="bottom-ornament"></div>
     </div>
 
-    <!-- ===== 数字化小人 小火 ===== -->
     <div class="digital-avatar" id="digitalAvatar">
         <div class="avatar-bubble" id="avatarBubble">你好呀！我是火宫殿数字小助手「小火」，点击我可以聊天哦～</div>
         <div class="avatar-btn" id="avatarBtn" onclick="toggleChat()">
@@ -371,7 +367,6 @@
         </div>
     </div>
 
-    <!-- ===== AI 聊天窗口 ===== -->
     <div class="chat-window" id="chatWindow">
         <div class="chat-header">
             <div class="avatar-mini">
@@ -426,10 +421,8 @@
     </div>
 
     <script>
-        // ===================== 配置区：改成你ngrok的接口地址 =====================
         const API_URL = "https://dividers-curator-octagon.ngrok-free.dev/chat"
 
-        // session_id 本地存储，访客独立对话记忆
         let sessionId = localStorage.getItem("xiaohuo_sid");
         if (!sessionId) {
             sessionId = "web_" + Date.now();
@@ -441,71 +434,75 @@
         const chatInput = document.getElementById('chatInput');
         const avatarBubble = document.getElementById('avatarBubble');
         let chatOpen = false;
-        let bubbleTimer = null;
 
-        // 兜底本地知识库（接口挂了自动走这里）
+        // 全站所有合法页面清单（用于匹配文件名跳转）
+        const VALID_PAGES = [
+            "index.html", "heritage.html", "tofu.html", "creative.html",
+            "temple-fair.html", "museum.html", "opera.html", "snacks.html", "license.html"
+        ];
+
         const KNOWLEDGE_BASE = [
-            {
-                keywords: ['历史', '多少年', '始于', '1577', '多久', '起源', '建立'],
-                answer: '火宫殿始建于明万历五年（1577年），原名火神庙，供奉火神祝融。至今已有440余年历史，是长沙最具代表性的老字号之一。清代乾隆年间重修、道光年间扩建，2008年火宫殿庙会列入国家级非遗，2021年臭豆腐制作技艺也入选国家级非遗。'
-            },
-            {
-                keywords: ['臭豆腐', '闻起来臭', '为什么臭', '卤水', '制作'],
-                answer: '火宫殿臭豆腐的"臭"来自特制卤水——以香菇、鲜冬笋、浏阳豆豉、曲酒等二十余种原料，冬至开始发酵，至少持续两年以上。白豆腐入卤浸泡后呈青黑色，茶油炸至外焦里嫩，吃起来香气扑鼻。2021年，火宫殿臭豆腐制作技艺列入第五批国家级非物质文化遗产名录。'
-            },
-            {
-                keywords: ['非遗', '非物质文化遗产', '国家级', '省级', '项目'],
-                answer: '火宫殿拥有多项非遗：①火宫殿庙会（2008年国家级非遗，编号Ⅹ-84）；②臭豆腐制作技艺（2021年国家级非遗，编号Ⅷ-276）；③八大传统小吃制作技艺（湖南省级非遗）。此外还有火宫殿古建（长沙市重点文物保护单位）等文化地标。'
-            },
-            {
-                keywords: ['庙会', '什么时候', '时间', '日期', '举办', '几月'],
-                answer: '火宫殿庙会每年腊月二十三至正月十五举行，是长沙最盛大的民俗活动之一。庙会集祭祀火神、戏曲演出、小吃展销、手工艺展示于一体。2008年列入国家级非遗。庙会期间古戏台每日有湘剧、长沙弹词、评书等演出，还有舞龙舞狮、苗鼓傩戏等民俗绝活。'
-            },
-            {
-                keywords: ['小吃', '八大', '好吃', '推荐', '美食', '吃什么'],
-                answer: '火宫殿八大传统小吃包括：油炸臭豆腐、姊妹团子、龙脂猪血、三角干子、煮馓子、红烧猪脚、荷兰粉、八宝果饭。其中臭豆腐是招牌，姊妹团子一甜一咸双味，龙脂猪血嫩滑如脂。你可以进入"小吃接单游戏"页面体验点单挑战哦！'
-            },
-            {
-                keywords: ['戏台', '戏曲', '湘剧', '弹词', '评书', '演出'],
-                answer: '火宫殿古戏台始建于清代，是庙会戏曲演出的核心场所。常年上演湘剧（高腔高亢激越，2006年国家级非遗）、长沙弹词（月琴伴奏的说唱，2008年国家级非遗）、评书等。庙会期间还有苗鼓、傩戏、打溜子等民俗绝活，以及转糖、捏面人、剪纸等手工艺展示。'
-            },
-            {
-                keywords: ['文创', 'AI', '设计', '联名', '合作'],
-                answer: '我们设有"AI文创工坊"页面，你可以选取臭豆腐、牌楼、戏台等文化素材，搭配国潮、极简、赛博、水墨等风格，生成专属数字文创方案。另外"授权联名"页面展示了火宫殿与麦当劳、好伴礼、金湘权等品牌的联名案例，也支持提交合作意向哦！'
-            },
-            {
-                keywords: ['云游', '庙会场景', '虚拟', '博物馆', '时间轴'],
-                answer: '"云游庙会"页面可以点击场景热点探索古戏台、小吃王国、火神庙、花灯长廊、非遗手作等区域。"数字博物馆"页面则沿着时间轴从1577年火神庙始建到当代数字化，点击展品可查看详细档案。快去体验吧！'
-            },
-            {
-                keywords: ['你好', 'hi', 'hello', '在吗', '你是谁'],
-                answer: '你好呀！我是火宫殿数字小助手「小火」🔥 我了解火宫殿的历史、非遗、小吃、庙会、文创等文化知识。你可以问我："火宫殿有多少年历史？""臭豆腐为什么臭？""庙会什么时候举办？"等等～'
-            },
-            {
-                keywords: ['谢谢', '感谢', '好的', '明白了'],
-                answer: '不客气！很高兴能帮你了解火宫殿的文化故事～ 如果还有其他问题，随时问我哦！🔥'
-            }
+            { keywords: ['历史', '多少年', '始于', '1577', '多久', '起源', '建立'], answer: '火宫殿始建于明万历五年（1577年），原名火神庙，供奉火神祝融。至今已有440余年历史，是长沙最具代表性的老字号之一。清代乾隆年间重修、道光年间扩建，2008年火宫殿庙会列入国家级非遗，2021年臭豆腐制作技艺也入选国家级非遗。' },
+            { keywords: ['臭豆腐', '闻起来臭', '为什么臭', '卤水', '制作'], answer: '火宫殿臭豆腐的"臭"来自特制卤水——以香菇、鲜冬笋、浏阳豆豉、曲酒等二十余种原料，冬至开始发酵，至少持续两年以上。白豆腐入卤浸泡后呈青黑色，茶油炸至外焦里嫩，吃起来香气扑鼻。2021年，火宫殿臭豆腐制作技艺列入第五批国家级非物质文化遗产名录。' },
+            { keywords: ['非遗', '非物质文化遗产', '国家级', '省级', '项目'], answer: '火宫殿拥有多项非遗：①火宫殿庙会（2008年国家级非遗，编号Ⅹ-84）；②臭豆腐制作技艺（2021年国家级非遗，编号Ⅷ-276）；③八大传统小吃制作技艺（湖南省级非遗）。此外还有火宫殿古建（长沙市重点文物保护单位）等文化地标。' },
+            { keywords: ['庙会', '什么时候', '时间', '日期', '举办', '几月'], answer: '火宫殿庙会每年腊月二十三至正月十五举行，是长沙最盛大的民俗活动之一。庙会集祭祀火神、戏曲演出、小吃展销、手工艺展示于一体。2008年列入国家级非遗。庙会期间古戏台每日有湘剧、长沙弹词、评书等演出，还有舞龙舞狮、苗鼓傩戏等民俗绝活。' },
+            { keywords: ['小吃', '八大', '好吃', '推荐', '美食', '吃什么'], answer: '火宫殿八大传统小吃包括：油炸臭豆腐、姊妹团子、龙脂猪血、三角干子、煮馓子、红烧猪脚、荷兰粉、八宝果饭。其中臭豆腐是招牌，姊妹团子一甜一咸双味，龙脂猪血嫩滑如脂。你可以进入"小吃接单游戏"页面体验点单挑战哦！' },
+            { keywords: ['戏台', '戏曲', '湘剧', '弹词', '评书', '演出'], answer: '火宫殿古戏台始建于清代，是庙会戏曲演出的核心场所。常年上演湘剧（高腔高亢激越，2006年国家级非遗）、长沙弹词（月琴伴奏的说唱，2008年国家级非遗）、评书等。庙会期间还有苗鼓、傩戏、打溜子等民俗绝活，以及转糖、捏面人、剪纸等手工艺展示。' },
+            { keywords: ['文创', 'AI', '设计', '联名', '合作'], answer: '我们设有"AI文创工坊"页面，你可以选取臭豆腐、牌楼、戏台等文化素材，搭配国潮、极简、赛博、水墨等风格，生成专属数字文创方案。另外"授权联名"页面展示了火宫殿与麦当劳、好伴礼、金湘权等品牌的联名案例，也支持提交合作意向哦！' },
+            { keywords: ['云游', '庙会场景', '虚拟', '博物馆', '时间轴'], answer: '"云游庙会"页面可以点击场景热点探索古戏台、小吃王国、火神庙、花灯长廊、非遗手作等区域。"数字博物馆"页面则沿着时间轴从1577年火神庙始建到当代数字化，点击展品可查看详细档案。快去体验吧！' },
+            { keywords: ['你好', 'hi', 'hello', '在吗', '你是谁'], answer: '你好呀！我是火宫殿数字小助手「小火」🔥 我了解火宫殿的历史、非遗、小吃、庙会、文创等文化知识。你可以问我："火宫殿有多少年历史？""臭豆腐为什么臭？""庙会什么时候举办？"等等～' },
+            { keywords: ['谢谢', '感谢', '好的', '明白了'], answer: '不客气！很高兴能帮你了解火宫殿的文化故事～ 如果还有其他问题，随时问我哦！🔥' }
         ];
         const DEFAULT_ANSWER = '这个问题有点难住小火了～ 你可以问我关于火宫殿的：历史沿革、非遗项目、臭豆腐制作、庙会时间、八大传统小吃、戏台戏曲、AI文创、云游庙会等话题。也可以点击下方的快捷问题试试哦！';
 
         function findAnswer(question) {
             const q = question.toLowerCase();
             for (const item of KNOWLEDGE_BASE) {
-                if (item.keywords.some(kw => q.includes(kw))) {
-                    return item.answer;
-                }
+                if (item.keywords.some(kw => q.includes(kw))) return item.answer;
             }
             return DEFAULT_ANSWER;
         }
 
-        // ========== 新增：从回复文本里提取跳转链接 ==========
-        function extractRedirectUrl(text) {
-            if (!text) return null;
-            // 清洗掉模型可能加的反引号、括号、Markdown包裹
-            let cleanText = text.replace(/`/g, '').replace(/[<>()]/g, '').trim();
-            // 匹配本站页面链接：creative.html? / snacks.html? / heritage.html / temple-fair.html 等
-            const match = cleanText.match(/(creative\.html\?[^ ]*|snacks\.html\?[^ ]*|heritage\.html|temple-fair\.html|museum\.html|opera\.html|license\.html|tofu\.html)/);
-            return match ? match[0] : null;
+        // ========== 增强版：兼容识别 3 种跳转格式 ==========
+        function parseRedirect(rawText) {
+            if (!rawText) return { showText: rawText, gotoUrl: null };
+            let text = rawText;
+            let gotoUrl = null;
+
+            // 1. 识别 [[goto:xxx]] 标记
+            const gotoReg = /\[\[goto:(.+?)\]\]/;
+            const gotoMatch = text.match(gotoReg);
+            if (gotoMatch) {
+                gotoUrl = gotoMatch[1].trim();
+                text = text.replace(gotoReg, "");
+            }
+
+            // 2. 识别完整 https 链接（本站页面）
+            if (!gotoUrl) {
+                const urlReg = /https?:\/\/[^\s<>"'`)]+\.html(\?[^\s<>"'`)]*)?/g;
+                const urlMatch = text.match(urlReg);
+                if (urlMatch) gotoUrl = urlMatch[0];
+            }
+
+            // 3. 识别纯文件名（museum.html / snacks.html 等，带参数也支持）
+            if (!gotoUrl) {
+                const pageReg = /([a-z\-]+\.html(\?[^\s<>"'`)]*)?)/g;
+                const pageMatch = text.match(pageReg);
+                if (pageMatch) {
+                    for (const p of pageMatch) {
+                        const fileName = p.split('?')[0];
+                        if (VALID_PAGES.includes(fileName)) { gotoUrl = p; break; }
+                    }
+                }
+            }
+
+            // 清洗掉链接/文件名，用户不看到原始地址
+            if (gotoUrl) {
+                text = text.replace(/https?:\/\/[^\s<>"'`)]+\.html(\?[^\s<>"'`)]*)?/g, "");
+                text = text.replace(/([a-z\-]+\.html(\?[^\s<>"'`)]*)?)/g, "");
+                text = text.replace(/\[\[goto:.+?\]\]/g, "").trim();
+            }
+            return { showText: text || "正在为你跳转到对应页面…", gotoUrl };
         }
 
         function toggleChat() {
@@ -536,16 +533,8 @@
         function addMessage(text, sender) {
             const msgDiv = document.createElement('div');
             msgDiv.className = 'chat-msg ' + sender;
-            let avatarHtml = '';
-            if (sender === 'bot') {
-                avatarHtml = svgAvatarHTML;
-            } else {
-                avatarHtml = '🙋';
-            }
-            msgDiv.innerHTML = `
-                <div class="msg-avatar">${avatarHtml}</div>
-                <div class="msg-bubble"></div>
-            `;
+            const avatarHtml = sender === 'bot' ? svgAvatarHTML : '🙋';
+            msgDiv.innerHTML = `<div class="msg-avatar">${avatarHtml}</div><div class="msg-bubble"></div>`;
             chatBody.appendChild(msgDiv);
             chatBody.scrollTop = chatBody.scrollHeight;
             return msgDiv.querySelector('.msg-bubble');
@@ -579,79 +568,37 @@
             addMessage(text, 'user');
             const botBubble = addMessage('', 'bot');
             let answer;
-            let actionData = null;
+
             try {
-                // ngrok 拦截修复：增加跳过警告头 + 15s超时
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 15000);
                 const res = await fetch(API_URL, {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "ngrok-skip-browser-warning": "1"
-                    },
-                    body: JSON.stringify({
-                        session_id: sessionId,
-                        message: text
-                    }),
+                    headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "1" },
+                    body: JSON.stringify({ session_id: sessionId, message: text }),
                     signal: controller.signal
                 });
                 clearTimeout(timeoutId);
                 if (res.ok) {
                     const data = await res.json();
-                    // 兼容新旧后端字段：优先content，没有就读reply
-                    answer = data.content || data.reply || "抱歉，我暂时没有理解你的问题";
-                    actionData = data;
-                } else {
-                    throw new Error("接口返回异常");
-                }
+                    answer = data.reply || data.content || "抱歉，我暂时没有理解你的问题";
+                } else throw new Error("接口返回异常");
             } catch (err) {
-                console.warn("后端接口请求失败，使用本地知识库兜底：", err);
+                console.warn("后端接口失败，本地知识库兜底：", err);
                 answer = findAnswer(text);
             }
 
-            // 提取文本里的跳转链接
-            const redirectUrl = extractRedirectUrl(answer);
+            // 解析跳转
+            const { showText, gotoUrl } = parseRedirect(answer);
 
             setTimeout(() => {
-                // 有链接就先显示提示，再跳转；没有就正常展示回答
-                const showText = redirectUrl ? "正在为你跳转到对应页面…" : answer;
                 typeWriter(botBubble, showText, () => {
                     chatInput.disabled = false;
                     document.getElementById('chatSend').disabled = false;
                     chatInput.focus();
-
-                    // ========== 1. 结构化指令分发 ==========
-                    if(actionData && actionData.type){
-                        switch (actionData.type) {
-                            case "order_snack":
-                                const goodsStr = encodeURIComponent(JSON.stringify(actionData.goods));
-                                window.location.href = `snacks.html?autoAdd=${goodsStr}`;
-                                return;
-                            case "creative":
-                                const style = encodeURIComponent(actionData.style);
-                                const product = encodeURIComponent(actionData.product);
-                                window.location.href = `creative.html?style=${style}&product=${product}`;
-                                return;
-                            case "navigate":
-                                if (actionData.target === "snack") {
-                                    window.location.href = "snacks.html";
-                                } else if (actionData.target === "creative") {
-                                    window.location.href = "creative.html";
-                                } else if (actionData.target === "skill") {
-                                    window.location.href = "heritage.html";
-                                } else if (actionData.target === "temple_fair") {
-                                    window.location.href = "temple-fair.html";
-                                }
-                                return;
-                        }
-                    }
-
-                    // ========== 2. 纯文本链接自动跳转 ==========
-                    if (redirectUrl) {
-                        setTimeout(() => {
-                            window.location.href = redirectUrl;
-                        }, 800);
+                    // 识别到页面就延迟跳转
+                    if (gotoUrl) {
+                        setTimeout(() => { window.location.href = gotoUrl; }, 800);
                     }
                 });
             }, 400);
@@ -678,13 +625,12 @@
         }, 5000);
 
         document.addEventListener('click', function (e) {
-            if (!chatOpen && !e.target.closest('.digital-avatar')) {
-                avatarBubble.style.display = 'block';
-            }
+            if (!chatOpen && !e.target.closest('.digital-avatar')) avatarBubble.style.display = 'block';
         });
     </script>
 </body>
 </html>
+
 
 
 
